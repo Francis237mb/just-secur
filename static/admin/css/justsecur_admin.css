@@ -1,0 +1,142 @@
+/* Personnalisation sobre de Django Admin aux couleurs JUST SECUR */
+:root {
+  --primary: #096199;
+  --secondary: #0a192f;
+  --accent: #f9a91d;
+  --link-fg: #096199;
+  --link-hover-color: #063f66;
+  --button-bg: #096199;
+  --button-hover-bg: #063f66;
+  --default-button-bg: #096199;
+  --default-button-hover-bg: #063f66;
+}
+
+#header {
+  background: #0a192f;
+  color: #ffffff;
+  border-bottom: 3px solid #f9a91d;
+}
+
+.js-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.js-admin-brand img {
+  height: 36px;
+  width: auto;
+  background: #ffffff;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.js-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.js-kpi-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #096199;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.js-kpi-card--accent {
+  border-left-color: #f9a91d;
+}
+
+.js-kpi-card__num {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.js-kpi-card__label {
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.js-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.js-shortcut-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #096199;
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none !important;
+}
+
+.js-shortcut-btn--accent {
+  background: #f9a91d;
+  color: #0a192f !important;
+}
+
+.js-shortcut-btn--danger {
+  background: #991b1b;
+  color: #ffffff !important;
+  border: 0;
+  cursor: pointer;
+}
+
+.js-dashboard-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.js-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.js-panel h3 {
+  margin-top: 0;
+  font-size: 1rem;
+  color: #0f172a;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+
+.js-panel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.js-panel th,
+.js-panel td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.84rem;
+}
+
+.js-drag-handle {
+  cursor: grab;
+  padding: 2px 6px;
+  color: #64748b;
+  user-select: none;
+}
+
+@media (max-width: 767px) {
+  .js-shortcut-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

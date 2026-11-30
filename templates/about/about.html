@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <!-- Présentation générale -->
+  <section class="section">
+    <div class="container split-layout" style="align-items:center;">
+      <div data-reveal>
+        <span class="eyebrow">Qui sommes-nous</span>
+        <h2>{{ profile.intro_title }}</h2>
+        {% for paragraph in profile.intro_text|split_paragraphs %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+      <div class="hero__visual" style="aspect-ratio:4/3;border-color:var(--color-border);background:var(--color-surface-alt);" data-reveal>
+        {% if profile.image %}
+          <img src="{{ profile.image.url }}" alt="{{ profile.image_alt|default:profile.intro_title }}" loading="lazy">
+        {% else %}
+          <div class="hero__placeholder" style="color:var(--color-primary);">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>{{ site_settings.company_name }}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Histoire, Mission, Vision, Valeurs, Engagements, Savoir-faire -->
+  <section class="section section--surface">
+    <div class="container">
+      <div class="grid grid--3">
+        {% if profile.history_text %}
+        <article class="card" style="padding:1.65rem;" data-reveal>
+          <div class="card__icon-box"><i data-lucide="compass" aria-hidden="true"></i></div>
+          <h3 class="card__title">{{ profile.history_title }}</h3>
+          <p class="card__text" style="margin-bottom:0;">{{ profile.history_text }}</p>
+        </article>
+        {% endif %}
+        <article class="card" style="padding:1.65rem;" data-reveal>
+          <div class="card__icon-box"><i data-lucide="target" aria-hidden="true"></i></div>
+          <h3 class="card__title">{{ profile.mission_title }}</h3>
+          <p class="card__text" style="margin-bottom:0;">{{ profile.mission_text }}</p>
+        </article>
+        <article class="card" style="padding:1.65rem;" data-reveal>
+          <div class="card__icon-box"><i data-lucide="eye" aria-hidden="true"></i></div>
+          <h3 class="card__title">{{ profile.vision_title }}</h3>
+          <p class="card__text" style="margin-bottom:0;">{{ profile.vision_text }}</p>
+        </article>
+        <article class="card" style="padding:1.65rem;" data-reveal>
+          <div class="card__icon-box"><i data-lucide="award" aria-hidden="true"></i></div>
+          <h3 class="card__title">{{ profile.values_title }}</h3>
+          <p class="card__text" style="margin-bottom:0;">{{ profile.values_text }}</p>
+        </article>
+        <article class="card" style="padding:1.65rem;" data-reveal>
+          <div class="card__icon-box"><i data-lucide="handshake" aria-hidden="true"></i></div>
+          <h3 class="card__title">{{ profile.commitments_title }}</h3>
+          <p class="card__text" style="margin-bottom:0;">{{ profile.commitments_text }}</p>
+        </article>
+        <article class="card" style="padding:1.65rem;" data-reveal>
+          <div class="card__icon-box"><i data-lucide="cpu" aria-hidden="true"></i></div>
+          <h3 class="card__title">{{ profile.expertise_title }}</h3>
+          <p class="card__text" style="margin-bottom:0;">{{ profile.expertise_text }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Méthode de travail -->
+  {% if work_steps %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <span class="eyebrow">Méthodologie</span>
+        <h2>Notre démarche d'intervention en {{ work_steps|length }} étapes</h2>
+        <p class="lead" style="margin-bottom:0;">De l'audit initial au suivi préventif, chaque projet suit un processus clair et maîtrisé.</p>
+      </div>
+      <div class="grid grid--3">
+        {% for step in work_steps %}
+          <div class="step-card" data-reveal>
+            <span class="step-card__num">Étape {{ step.step_number|stringformat:"02d" }}</span>
+            <h3 class="card__title">{{ step.title }}</h3>
+            <p class="card__text" style="margin-bottom:0;">{{ step.description }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Équipe (masquée automatiquement si aucun membre publié) -->
+  {% if team_members %}
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <span class="eyebrow">Organisation</span>
+        <h2>Notre équipe</h2>
+      </div>
+      <div class="grid grid--3">
+        {% for member in team_members %}
+          <article class="card" data-reveal>
+            {% if member.photo %}
+              <div class="card__media">
+                <img src="{{ member.photo.url }}" alt="{{ member.photo_alt|default:member.full_name }}" loading="lazy">
+              </div>
+            {% endif %}
+            <div class="card__body">
+              <h3 class="card__title">{{ member.full_name }}</h3>
+              <p class="badge" style="align-self:flex-start;margin-bottom:0.75rem;">{{ member.role }}</p>
+              {% if member.bio %}<p class="card__text">{{ member.bio }}</p>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% include "partials/_cta_band.html" %}
+{% endblock %}

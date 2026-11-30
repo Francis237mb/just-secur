@@ -1,0 +1,98 @@
+[
+  {
+    "key": "hero_security",
+    "label": "Vidéosurveillance sur bâtiment moderne",
+    "file": "media/demo_stock/hero_security.webp",
+    "author": "Kolforn (Kolforn)\nI'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wik",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:27-05-2017_GNR_Coastal_control_radar_and_surveillance_unit,_Gal%C3%A9_(3).JPG",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "cctv",
+    "label": "Caméra dôme de vidéosurveillance",
+    "file": "media/demo_stock/cctv.webp",
+    "author": "Rsa",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:JR_East_E232-7001_surveillance_camera.jpg",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "key": "fire_safety",
+    "label": "Dispositif de sécurité incendie",
+    "file": "media/demo_stock/fire_safety.webp",
+    "author": "Wolfmann",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Fire_foam_extinguisher_(h%C3%A5ndslokker,_brannslukningsapparat,_pulverapparat,_skumapparat,_type_HOUSEGARD)_on_wall_in_a_primary_school_in_Eikelandsosen,_Fusa,_Norway._Also_fire_alarm,_sign,_fire_blanket_(brannteppe)._2018-03-23_A.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "electrical",
+    "label": "Tableau électrique et disjoncteurs",
+    "file": "media/demo_stock/electrical.webp",
+    "author": "Dmitry G",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Disassembled_GE_fused_RCD.JPG",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "key": "solar_ups",
+    "label": "Onduleur et alimentation de secours solaire",
+    "file": "media/demo_stock/solar_ups.webp",
+    "author": "P1898",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:BLUETTI_2026-08-12.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "key": "about_team",
+    "label": "Ingénierie et supervision technique",
+    "file": "media/demo_stock/about_team.webp",
+    "author": "Thomas Hartwell, USAID",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Baghdad_South_Power_Station_-_October_2003_-_control_room.jpg",
+    "license": "Public domain"
+  },
+  {
+    "key": "network",
+    "label": "Infrastructure réseau et baie informatique",
+    "file": "media/demo_stock/network.webp",
+    "author": "Dsimic",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "domotics",
+    "label": "Portail automatisé et domotique",
+    "file": "media/demo_stock/domotics.webp",
+    "author": "Friedrich Haag",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Barrierefreiheit_001_2015_06_09.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "maintenance",
+    "label": "Maintenance et assistance technique",
+    "file": "media/demo_stock/maintenance.webp",
+    "author": "Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Aviation_Support_Equipment_Technician_E_(Electrical)_2nd_Class_R._Smith_tests_out_a_mobile_air_conditioning_unit_outside_an_Aircraft_Intermediate_Maintenance_Department_(AIMD)_shop_-_DPLA_-_4c5521584a986e49e24f9087f5eb7dbb.jpeg",
+    "license": "Public domain"
+  },
+  {
+    "key": "audit",
+    "label": "Audit, étude et supervision de sûreté",
+    "file": "media/demo_stock/audit.webp",
+    "author": "NASA HQ PHOTO",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Artemis_II_Launch_(NHQ202604010026).jpg",
+    "license": "Public domain"
+  },
+  {
+    "key": "alarm",
+    "label": "Système d'alarme et anti-intrusion",
+    "file": "media/demo_stock/alarm.webp",
+    "author": "Harrihealey02",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:1990_Old_vented_Burglar_alarm_security_siren_sounder_with_cover_off.JPG",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "key": "access_control",
+    "label": "Contrôle d'accès par badge et biométrie",
+    "file": "media/demo_stock/access_control.webp",
+    "author": "Mark Pellegrini",
+    "photo_page": "https://commons.wikimedia.org/wiki/File:Fingerprint_scanner_2.jpg",
+    "license": "CC BY-SA 2.5"
+  }
+]

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container">
+      {% if categories %}
+        <div class="filter-bar" role="navigation" aria-label="Filtrer par catégorie">
+          <a class="filter-pill {% if not active_category %}is-active{% endif %}" href="{% url 'projects:list' %}">
+            Toutes les réalisations
+          </a>
+          {% for cat in categories %}
+            <a class="filter-pill {% if active_category and active_category.pk == cat.pk %}is-active{% endif %}" href="?categorie={{ cat.slug }}">
+              {{ cat.name }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if projects %}
+        <div class="grid grid--3">
+          {% for project in projects %}
+            <article class="card" data-reveal data-tilt-card>
+              <div class="card__media">
+                <span class="card__media-overlay-badge">{{ project.category.name }}</span>
+                {% if project.main_image %}
+                  <img src="{{ project.main_image.url }}" alt="{{ project.main_image_alt|default:project.title }}" loading="lazy">
+                {% else %}
+                  <div class="card__media-placeholder">
+                    <i data-lucide="camera" aria-hidden="true"></i>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="card__body">
+                {% if project.location %}
+                  <div class="card__meta"><span>{{ project.location }}</span></div>
+                {% endif %}
+                <h2 class="card__title" style="font-size:1.15rem;">{{ project.title }}</h2>
+                <p style="font-size:0.86rem;color:var(--color-primary);font-weight:500;margin-bottom:0.5rem;">
+                  {{ project.prestation_type }}
+                </p>
+                <p class="card__text">{{ project.short_summary|default:project.description|truncatewords:22 }}</p>
+                <a class="card__link" href="{{ project.get_absolute_url }}">
+                  <span>Voir la fiche et les photos</span>
+                  <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sidebar-panel">
+          <p style="margin:0;">Aucune réalisation publiée dans cette catégorie pour le moment.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% include "partials/_cta_band.html" %}
+{% endblock %}

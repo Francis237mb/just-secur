@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block content %}
+  <!-- Hero immersif -->
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true">
+      {% if hero and hero.image %}
+        <img src="{{ hero.image.url }}" alt="" loading="eager">
+      {% endif %}
+      <div class="hero__veil"></div>
+      <div class="hero__grid-pattern"></div>
+      <div class="hero__glow hero__glow--blue"></div>
+      <div class="hero__glow hero__glow--amber"></div>
+    </div>
+
+    <div class="container hero__grid">
+      <div data-reveal>
+        {% if hero and hero.eyebrow %}
+          <span class="hero__eyebrow">{{ hero.eyebrow }}</span>
+        {% endif %}
+        <h1 class="hero__title">
+          {% if hero %}{{ hero.title }}{% else %}{{ site_settings.slogan }}{% endif %}
+        </h1>
+        <p class="hero__subtitle">
+          {% if hero %}{{ hero.subtitle }}{% else %}{{ site_settings.short_description }}{% endif %}
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--accent btn--lg" href="{% url 'contacts:quote' %}">
+            <i data-lucide="file-check-2" aria-hidden="true"></i>
+            <span>{% if hero %}{{ hero.secondary_cta_label }}{% else %}Demander un devis{% endif %}</span>
+          </a>
+          <a class="btn btn--outline-light btn--lg" href="{% url 'services:list' %}">
+            <span>{% if hero %}{{ hero.primary_cta_label }}{% else %}Découvrir nos services{% endif %}</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__visual-wrap" data-reveal style="--reveal-delay:120ms;">
+        <div class="hero__visual">
+          {% if hero and hero.image %}
+            <img
+              src="{{ hero.image.url }}"
+              alt="{{ hero.image_alt|default:hero.title }}"
+              loading="eager"
+            >
+          {% else %}
+            <div class="hero__placeholder">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <span>{{ site_settings.company_name }}</span>
+            </div>
+          {% endif %}
+          <div class="hero__glass-card">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span><strong>{{ site_settings.company_name }}</strong> — Sécurité électronique, électricité &amp; réseaux</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a class="hero__scroll" href="#services-apercu" aria-label="Faire défiler vers les services">
+      <span class="hero__scroll-line" aria-hidden="true"><span class="hero__scroll-dot"></span></span>
+      <span>Découvrir</span>
+    </a>
+  </section>
+
+  <!-- Chiffres clés (masqués automatiquement si vides dans l'administration) -->
+  {% if key_figures %}
+  <section class="section" style="padding-block:2.75rem;">
+    <div class="container">
+      <div class="kpi-strip">
+        {% for kf in key_figures %}
+          <div class="kpi-box" data-reveal>
+            <div class="card__icon-box" style="margin-bottom:0;">
+              <i data-lucide="{{ kf.icon_name }}" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="kpi-box__value" data-counter="{{ kf.value }}">{{ kf.value }}</div>
+              <div class="kpi-box__label">{{ kf.label }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Aperçu des services en grille Bento -->
+  {% if featured_services %}
+  <section class="section section--dots" id="services-apercu">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Domaines d'expertise</span>
+          <h2>Des solutions techniques adaptées à chaque besoin</h2>
+          <p class="lead" style="margin-bottom:0;">
+            De l'étude de sûreté à la maintenance préventive, nos équipes interviennent sur l'ensemble de vos installations.
+          </p>
+        </div>
+        <a class="btn btn--outline" href="{% url 'services:list' %}">
+          <span>Tous nos services</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="bento-grid">
+        {% for service in featured_services %}
+          <article class="card" data-reveal data-tilt-card>
+            <div class="card__media">
+              {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.image_alt|default:service.name }}" loading="lazy">
+              {% else %}
+                <div class="card__media-placeholder">
+                  <i data-lucide="{{ service.icon_name }}" aria-hidden="true"></i>
+                </div>
+              {% endif %}
+            </div>
+            <div class="card__body">
+              <div class="card__icon-box">
+                <i data-lucide="{{ service.icon_name }}" aria-hidden="true"></i>
+              </div>
+              <h3 class="card__title">{{ service.name }}</h3>
+              <p class="card__text">{{ service.short_description }}</p>
+              <a class="card__link" href="{{ service.get_absolute_url }}">
+                <span>Découvrir ce service</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Pourquoi choisir JUST SECUR -->
+  {% if why_items %}
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <span class="eyebrow">Nos engagements</span>
+        <h2>Pourquoi faire confiance à {{ site_settings.company_name }}</h2>
+        <p class="lead" style="margin-bottom:0;">
+          Une approche rigoureuse orientée fiabilité, conformité et sérénité d'exploitation.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        {% for item in why_items %}
+          <div class="card" style="padding:1.75rem;" data-reveal data-tilt-card>
+            <div class="card__icon-box">
+              <i data-lucide="{{ item.icon_name }}" aria-hidden="true"></i>
+            </div>
+            <h3 class="card__title">{{ item.title }}</h3>
+            <p class="card__text" style="margin-bottom:0;">{{ item.description }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Réalisations mises en avant -->
+  {% if featured_projects %}
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Portfolio</span>
+          <h2>Réalisations et installations récentes</h2>
+          <p class="lead" style="margin-bottom:0;">
+            Exemples de déploiements techniques et d'architectures mises en œuvre.
+          </p>
+        </div>
+        <a class="btn btn--outline" href="{% url 'projects:list' %}">
+          <span>Voir toutes les réalisations</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+      <div class="grid grid--3">
+        {% for project in featured_projects %}
+          <article class="card" data-reveal data-tilt-card>
+            <div class="card__media">
+              <span class="card__media-overlay-badge">{{ project.category.name }}</span>
+              {% if project.main_image %}
+                <img src="{{ project.main_image.url }}" alt="{{ project.main_image_alt|default:project.title }}" loading="lazy">
+              {% else %}
+                <div class="card__media-placeholder">
+                  <i data-lucide="camera" aria-hidden="true"></i>
+                </div>
+              {% endif %}
+            </div>
+            <div class="card__body">
+              {% if project.location %}
+                <div class="card__meta"><span>{{ project.location }}</span></div>
+              {% endif %}
+              <h3 class="card__title">{{ project.title }}</h3>
+              <p class="card__text">{{ project.short_summary|default:project.prestation_type }}</p>
+              <a class="card__link" href="{{ project.get_absolute_url }}">
+                <span>Voir le détail</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Secteurs d'intervention + Bande de défilement horizontale -->
+  {% if sectors %}
+  <section class="section section--navy">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Secteurs d'intervention</span>
+          <h2>Une expertise adaptée à votre environnement</h2>
+        </div>
+        <a class="btn btn--outline-light" href="{% url 'sectors:list' %}">
+          <span>Explorer tous les secteurs</span>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <!-- Bande horizontale continue -->
+      <div class="marquee" aria-label="Aperçu des secteurs d'intervention">
+        <div class="marquee__track">
+          {% for sector in sectors %}
+            <a class="marquee__item" href="{{ sector.get_absolute_url }}">
+              <i data-lucide="{{ sector.icon_name }}" aria-hidden="true"></i>
+              <span>{{ sector.name }}</span>
+            </a>
+          {% endfor %}
+          {% for sector in sectors %}
+            <a class="marquee__item" href="{{ sector.get_absolute_url }}" aria-hidden="true" tabindex="-1">
+              <i data-lucide="{{ sector.icon_name }}" aria-hidden="true"></i>
+              <span>{{ sector.name }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid grid--4">
+        {% for sector in sectors %}
+          <a href="{{ sector.get_absolute_url }}" class="card" style="background:var(--color-navy-soft);border-color:rgba(255,255,255,0.14);color:#e2e8f0;padding:1.45rem;" data-reveal data-tilt-card>
+            <div class="card__icon-box" style="background:rgba(249,169,29,0.14);color:var(--color-accent);">
+              <i data-lucide="{{ sector.icon_name }}" aria-hidden="true"></i>
+            </div>
+            <h3 class="card__title" style="color:#ffffff;font-size:1.05rem;">{{ sector.name }}</h3>
+            <p class="card__text" style="color:#cbd5e1;font-size:0.88rem;margin-bottom:0;">{{ sector.short_description }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Témoignages (affichés uniquement si des avis réels existent ou si mode démonstration activé) -->
+  {% if testimonials %}
+  <section class="section section--surface">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <span class="eyebrow">Retours d'expérience</span>
+        <h2>La satisfaction de nos clients</h2>
+        {% if showing_demo_testimonials %}
+          <p class="badge badge--accent">Emplacements d'exemple (mode démonstration activé dans l'administration)</p>
+        {% endif %}
+      </div>
+      <div class="grid grid--3">
+        {% for t in testimonials %}
+          <article class="card" style="padding:1.65rem;" data-reveal data-tilt-card>
+            <p class="card__text" style="font-style:italic;color:var(--color-text);">"{{ t.content }}"</p>
+            <div style="display:flex;align-items:center;gap:0.85rem;margin-top:auto;">
+              {% if t.photo %}
+                <img src="{{ t.photo.url }}" alt="{{ t.client_name }}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" loading="lazy">
+              {% endif %}
+              <div>
+                <div style="font-weight:700;color:var(--color-text);">{{ t.client_name }}</div>
+                {% if t.role_or_company %}
+                  <div style="font-size:0.84rem;color:var(--color-text-light);">{{ t.role_or_company }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% include "partials/_cta_band.html" %}
+{% endblock %}

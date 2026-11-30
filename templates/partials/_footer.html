@@ -1,0 +1,97 @@
+{% load justsecur_tags %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        {% if site_settings.footer_logo %}
+          <div style="margin-bottom:1rem;">
+            <img src="{{ site_settings.footer_logo.url }}" alt="{{ site_settings.company_name }}" style="height:46px;width:auto;">
+          </div>
+        {% elif site_settings.logo %}
+          <div class="footer-logo-badge">
+            <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.company_name }}">
+          </div>
+        {% else %}
+          <p class="footer-title">{{ site_settings.company_name }}</p>
+        {% endif %}
+
+        {% if site_settings.short_description %}
+          <p style="color:#cbd5e1;max-width:34ch;">{{ site_settings.short_description }}</p>
+        {% endif %}
+
+        {% if site_settings.has_social_links %}
+          <div class="social-list" aria-label="Réseaux sociaux">
+            {% for label, icon, url in site_settings.social_links %}
+              <a class="social-link" href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}">
+                <i data-lucide="{{ icon }}" aria-hidden="true"></i>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <p class="footer-title">Navigation</p>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:home' %}">Accueil</a></li>
+          <li><a href="{% url 'about:about' %}">À propos</a></li>
+          <li><a href="{% url 'services:list' %}">Nos services</a></li>
+          <li><a href="{% url 'projects:list' %}">Nos réalisations</a></li>
+          <li><a href="{% url 'sectors:list' %}">Secteurs d'intervention</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-title">Accompagnement</p>
+        <ul class="footer-links">
+          <li><a href="{% url 'contacts:quote' %}">Demander un devis</a></li>
+          <li><a href="{% url 'contacts:contact' %}">Nous contacter</a></li>
+          <li><a href="{% url 'faq:list' %}">Questions fréquentes</a></li>
+          <li><a href="{% url 'core:legal' %}">Mentions légales</a></li>
+          <li><a href="{% url 'core:privacy' %}">Politique de confidentialité</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer-title">Informations</p>
+        {% if site_settings.has_contact_details %}
+          <ul class="footer-links">
+            {% if site_settings.full_address %}
+              <li>{{ site_settings.full_address }}</li>
+            {% endif %}
+            {% if site_settings.phone_primary %}
+              <li><a href="tel:{{ site_settings.phone_primary|cut:' ' }}">{{ site_settings.phone_primary }}</a></li>
+            {% endif %}
+            {% if site_settings.phone_secondary %}
+              <li><a href="tel:{{ site_settings.phone_secondary|cut:' ' }}">{{ site_settings.phone_secondary }}</a></li>
+            {% endif %}
+            {% if site_settings.email %}
+              <li><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></li>
+            {% endif %}
+            {% if site_settings.opening_hours %}
+              <li style="margin-top:0.5rem;">
+                {% for line in site_settings.opening_hours|split_lines %}
+                  <div>{{ line }}</div>
+                {% endfor %}
+              </li>
+            {% endif %}
+          </ul>
+        {% else %}
+          <p style="color:#94a3b8;margin-bottom:0.85rem;">
+            Échangez directement avec nos équipes via notre formulaire en ligne.
+          </p>
+          <a class="btn btn--outline-light btn--sm" href="{% url 'contacts:contact' %}">Accéder au formulaire</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>&copy; {% now "Y" %} {{ site_settings.company_name }}{% if site_settings.footer_legal_notice %} — {{ site_settings.footer_legal_notice }}{% endif %}</div>
+      <div>
+        <a href="{% url 'core:legal' %}" style="color:#94a3b8;">Mentions légales</a>
+        <span aria-hidden="true"> · </span>
+        <a href="{% url 'core:privacy' %}" style="color:#94a3b8;">Confidentialité</a>
+      </div>
+    </div>
+  </div>
+</footer>

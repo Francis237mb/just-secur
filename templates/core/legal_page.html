@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container" style="max-width:860px;">
+      <div class="form-card">
+        {% for paragraph in page_cfg.body|split_paragraphs %}
+          <p style="white-space:pre-line;">{{ paragraph }}</p>
+        {% empty %}
+          <p>Contenu en cours de rédaction depuis l'administration.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

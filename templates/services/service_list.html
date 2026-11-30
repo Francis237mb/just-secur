@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container">
+      {% if services %}
+        <div class="grid grid--3">
+          {% for service in services %}
+            <article class="card" data-reveal>
+              <div class="card__media">
+                {% if service.image %}
+                  <img src="{{ service.image.url }}" alt="{{ service.image_alt|default:service.name }}" loading="lazy">
+                {% else %}
+                  <div class="card__media-placeholder">
+                    <i data-lucide="{{ service.icon_name }}" aria-hidden="true"></i>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="card__body">
+                <div class="card__icon-box">
+                  <i data-lucide="{{ service.icon_name }}" aria-hidden="true"></i>
+                </div>
+                <h2 class="card__title" style="font-size:1.22rem;">{{ service.name }}</h2>
+                <p class="card__text">{{ service.short_description }}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+                  <a class="card__link" href="{{ service.get_absolute_url }}">
+                    <span>En savoir plus</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                  <a class="btn btn--outline btn--sm" href="{% url 'contacts:quote' %}?service={{ service.slug }}">Devis</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="lead">Les services seront publiés prochainement depuis l'administration.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% include "partials/_cta_band.html" %}
+{% endblock %}

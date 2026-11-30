@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/justsecur_admin.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {% if site_settings.favicon %}
+    <link rel="icon" type="image/png" href="{{ site_settings.favicon.url }}">
+  {% endif %}
+  <script src="{% static 'admin/js/justsecur_admin.js' %}" defer></script>
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name" class="js-admin-brand">
+    {% if site_settings.logo %}
+      <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.company_name }}">
+    {% endif %}
+    <a href="{% url 'admin:index' %}" style="color:#ffffff;font-weight:700;">
+      {{ site_settings.company_name }} — Portail d'administration
+    </a>
+  </div>
+{% endblock %}
+
+{% block userlinks %}
+  <a href="{% url 'core:home' %}" target="_blank" rel="noopener">Voir le site public</a> /
+  {{ block.super }}
+{% endblock %}

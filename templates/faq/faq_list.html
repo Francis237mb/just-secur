@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container" style="max-width:920px;">
+      {% if categories %}
+        <div class="filter-bar" role="navigation" aria-label="Filtrer par catégorie FAQ">
+          <a class="filter-pill {% if not active_category %}is-active{% endif %}" href="{% url 'faq:list' %}">Toutes les questions</a>
+          {% for cat in categories %}
+            <a class="filter-pill {% if active_category and active_category.pk == cat.pk %}is-active{% endif %}" href="?categorie={{ cat.slug }}">
+              {{ cat.name }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if faq_items %}
+        <div class="faq-list">
+          {% for item in faq_items %}
+            <div class="faq-item">
+              <button type="button" class="faq-item__trigger" aria-expanded="false" aria-controls="faq-panel-{{ item.pk }}" data-faq-trigger>
+                <span>{{ item.question }}</span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="faq-item__panel" id="faq-panel-{{ item.pk }}" hidden>
+                <p style="margin-top:0.85rem;">{{ item.answer }}</p>
+                {% if item.related_service %}
+                  <a class="card__link" href="{{ item.related_service.get_absolute_url }}">
+                    <span>Consulter le service : {{ item.related_service.name }}</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sidebar-panel"><p style="margin:0;">Aucune question publiée dans cette catégorie.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% include "partials/_cta_band.html" %}
+{% endblock %}

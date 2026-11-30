@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="section">
+    <div class="container" style="max-width:700px;">
+      <div class="form-card" style="text-align:center;">
+        <div class="card__icon-box" style="margin:0 auto 1.25rem;width:60px;height:60px;background:var(--color-success-bg);color:var(--color-success);">
+          <i data-lucide="check-circle-2" style="width:30px;height:30px;" aria-hidden="true"></i>
+        </div>
+        <span class="eyebrow">Demande enregistrée</span>
+        <h1>Merci, votre demande de devis a bien été transmise</h1>
+        <p class="lead" style="margin-bottom:1.5rem;">
+          Numéro de référence à conserver : <strong style="color:var(--color-primary);">{{ quote_req.reference }}</strong>
+        </p>
+
+        <div class="sidebar-panel" style="text-align:left;margin-bottom:1.75rem;background:var(--color-bg);">
+          <p style="margin-bottom:0.45rem;"><strong>Demandeur :</strong> {{ quote_req.full_name }}</p>
+          <p style="margin-bottom:0.45rem;"><strong>E-mail :</strong> {{ quote_req.email }}</p>
+          <p style="margin-bottom:0.45rem;"><strong>Service :</strong> {{ quote_req.service.name|default:quote_req.other_service_detail }}</p>
+          <p style="margin-bottom:0;"><strong>Type de bâtiment :</strong> {{ quote_req.get_building_type_display }}</p>
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:0.9rem;flex-wrap:wrap;">
+          <a class="btn btn--primary" href="{% url 'core:home' %}">Retour à l'accueil</a>
+          <a class="btn btn--outline" href="{% url 'services:list' %}">Parcourir nos services</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

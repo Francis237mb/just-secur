@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:680px;text-align:center;">
+    <span class="eyebrow">Erreur 500</span>
+    <h1>Incident technique momentané</h1>
+    <p class="lead">Une erreur inattendue est survenue lors du traitement de votre requête. Veuillez réessayer dans un instant.</p>
+    <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-top:1.75rem;">
+      <a class="btn btn--primary" href="{% url 'core:home' %}">Retour à l'accueil</a>
+      <a class="btn btn--outline" href="{% url 'contacts:contact' %}">Nous contacter</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

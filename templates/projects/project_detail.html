@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block content %}
+  <section class="page-banner">
+    {% if project.main_image %}
+      <img class="page-banner__bg" src="{{ project.main_image.url }}" alt="{{ project.main_image_alt|default:project.title }}" loading="eager">
+    {% endif %}
+    <div class="container page-banner__inner">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{% url 'core:home' %}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'projects:list' %}">Nos réalisations</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ project.title }}</span>
+      </nav>
+      <span class="eyebrow" style="color:var(--color-accent);">{{ project.category.name }}</span>
+      <h1>{{ project.title }}</h1>
+      <p class="lead">{{ project.prestation_type }}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split-layout">
+      <div>
+        {% if project.main_image %}
+          <button
+            type="button"
+            class="gallery-thumb"
+            style="width:100%;aspect-ratio:16/10;margin-bottom:1.5rem;"
+            data-gallery-index="0"
+            data-gallery-src="{{ project.main_image.url }}"
+            data-gallery-caption="{{ project.main_image_alt|default:project.title }}"
+            aria-label="Agrandir la photo principale"
+          >
+            <img src="{{ project.main_image.url }}" alt="{{ project.main_image_alt|default:project.title }}">
+          </button>
+        {% endif %}
+
+        <h2>Description de l'intervention</h2>
+        {% for paragraph in project.description|split_paragraphs %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+
+        {% if gallery_items|length > 1 %}
+          <h2 style="margin-top:2.25rem;">Galerie photographique</h2>
+          <p style="font-size:0.9rem;color:var(--color-text-light);">Cliquez sur une photographie pour l'ouvrir en plein écran.</p>
+          <div class="gallery-grid">
+            {% for item in gallery_items %}
+              <button
+                type="button"
+                class="gallery-thumb"
+                data-gallery-index="{{ forloop.counter0 }}"
+                data-gallery-src="{{ item.url }}"
+                data-gallery-caption="{{ item.caption }}"
+                aria-label="Voir la photo {{ forloop.counter }}"
+              >
+                <img src="{{ item.url }}" alt="{{ item.caption }}" loading="lazy">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div class="sidebar-panel">
+          <h3>Fiche technique</h3>
+          <dl style="margin:0;display:grid;gap:0.75rem;font-size:0.93rem;">
+            <div>
+              <dt style="color:var(--color-text-light);font-size:0.82rem;">Catégorie</dt>
+              <dd style="margin:0;font-weight:600;color:var(--color-text);">{{ project.category.name }}</dd>
+            </div>
+            <div>
+              <dt style="color:var(--color-text-light);font-size:0.82rem;">Prestation</dt>
+              <dd style="margin:0;font-weight:600;color:var(--color-text);">{{ project.prestation_type }}</dd>
+            </div>
+            {% if project.location %}
+            <div>
+              <dt style="color:var(--color-text-light);font-size:0.82rem;">Lieu</dt>
+              <dd style="margin:0;font-weight:600;color:var(--color-text);">{{ project.location }}</dd>
+            </div>
+            {% endif %}
+            {% if project.completion_date %}
+            <div>
+              <dt style="color:var(--color-text-light);font-size:0.82rem;">Date</dt>
+              <dd style="margin:0;font-weight:600;color:var(--color-text);">{{ project.completion_date|date:"F Y" }}</dd>
+            </div>
+            {% endif %}
+          </dl>
+
+          <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+            {% if project.service %}
+              <a class="btn btn--accent" href="{% url 'contacts:quote' %}?service={{ project.service.slug }}">Demander un devis similaire</a>
+              <a class="btn btn--outline" href="{{ project.service.get_absolute_url }}">Voir le service associé</a>
+            {% else %}
+              <a class="btn btn--accent" href="{% url 'contacts:quote' %}">Demander un devis similaire</a>
+            {% endif %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {% if related_projects %}
+  <section class="section section--surface">
+    <div class="container">
+      <h2>Autres réalisations dans cette catégorie</h2>
+      <div class="grid grid--3" style="margin-top:1.5rem;">
+        {% for rp in related_projects %}
+          <article class="card">
+            <div class="card__media">
+              {% if rp.main_image %}
+                <img src="{{ rp.main_image.url }}" alt="{{ rp.main_image_alt|default:rp.title }}" loading="lazy">
+              {% else %}
+                <div class="card__media-placeholder"><i data-lucide="camera" aria-hidden="true"></i></div>
+              {% endif %}
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">{{ rp.title }}</h3>
+              <a class="card__link" href="{{ rp.get_absolute_url }}">
+                <span>Consulter</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Visionneuse Lightbox -->
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Visionneuse de galerie">
+    <button type="button" class="lightbox__btn" data-lightbox-close aria-label="Fermer">
+      <i data-lucide="x" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="Image précédente">
+      <i data-lucide="chevron-left" aria-hidden="true"></i>
+    </button>
+    <div class="lightbox__dialog">
+      <img class="lightbox__img" data-lightbox-img src="" alt="">
+      <p class="lightbox__caption" data-lightbox-caption></p>
+    </div>
+    <button type="button" class="lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="Image suivante">
+      <i data-lucide="chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+{% endblock %}

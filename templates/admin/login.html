@@ -1,0 +1,8 @@
+{% extends "admin/login.html" %}
+
+{% block content %}
+  {% if rate_limit_error %}
+    <p class="errornote">{{ rate_limit_error }}</p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -1,0 +1,17 @@
+<section class="section">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div>
+        <h2>{{ site_settings.cta_title }}</h2>
+        <p>{{ site_settings.cta_text }}</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+        <a class="btn btn--accent btn--lg" href="{% url 'contacts:quote' %}">
+          <i data-lucide="file-check-2" aria-hidden="true"></i>
+          <span>{{ site_settings.cta_button_label }}</span>
+        </a>
+        <a class="btn btn--outline-light btn--lg" href="{% url 'contacts:contact' %}">Nous contacter</a>
+      </div>
+    </div>
+  </div>
+</section>

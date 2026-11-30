@@ -1,0 +1,130 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div style="margin-bottom:24px;">
+  <div class="js-shortcuts">
+    {% if can_add_project %}
+      <a class="js-shortcut-btn" href="{% url 'admin:projects_project_add' %}">+ Ajouter une réalisation (photo)</a>
+    {% endif %}
+    {% if can_add_service %}
+      <a class="js-shortcut-btn" href="{% url 'admin:services_service_add' %}">+ Ajouter un service</a>
+    {% endif %}
+    {% if dashboard_stats %}
+      <a class="js-shortcut-btn js-shortcut-btn--accent" href="{% url 'admin:contacts_quoterequest_changelist' %}?status__exact=nouvelle">
+        Nouvelles demandes de devis ({{ dashboard_stats.quotes_new }})
+      </a>
+      <a class="js-shortcut-btn" href="{% url 'admin:contacts_contactmessage_changelist' %}?status__exact=nouvelle">
+        Nouveaux messages ({{ dashboard_stats.messages_new }})
+      </a>
+    {% endif %}
+    {% if can_edit_settings %}
+      <a class="js-shortcut-btn" href="{% url 'admin:core_sitesettings_changelist' %}">Logo, coordonnées & WhatsApp</a>
+    {% endif %}
+  </div>
+
+  {% if demo_total and can_purge_demo %}
+    <div style="background:#fef6e6;border:1px solid #f9a91d;border-radius:8px;padding:12px 16px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <div style="color:#78350f;font-size:0.9rem;">
+        <strong>Contenus de démonstration présents ({{ demo_total }}) :</strong>
+        ces éléments exemples permettent de visualiser le site avant d'ajouter vos propres réalisations et photos.
+      </div>
+      <form method="post" action="{% url 'admin:purge_demo_data' %}" onsubmit="return confirm('Confirmer la suppression définitive de toutes les données de démonstration ?');">
+        {% csrf_token %}
+        <button type="submit" class="js-shortcut-btn js-shortcut-btn--danger">Supprimer toutes les données de démonstration</button>
+      </form>
+    </div>
+  {% endif %}
+
+  {% if dashboard_stats %}
+    <div class="js-kpi-grid">
+      <div class="js-kpi-card js-kpi-card--accent">
+        <div class="js-kpi-card__num">{{ dashboard_stats.quotes_new }}</div>
+        <div class="js-kpi-card__label">Devis nouveaux à traiter</div>
+      </div>
+      <div class="js-kpi-card">
+        <div class="js-kpi-card__num">{{ dashboard_stats.quotes_in_progress }}</div>
+        <div class="js-kpi-card__label">Devis en cours</div>
+      </div>
+      <div class="js-kpi-card">
+        <div class="js-kpi-card__num">{{ dashboard_stats.quotes_done }}</div>
+        <div class="js-kpi-card__label">Devis traités</div>
+      </div>
+      <div class="js-kpi-card">
+        <div class="js-kpi-card__num">{{ dashboard_stats.quotes_7d }} / {{ dashboard_stats.quotes_30d }}</div>
+        <div class="js-kpi-card__label">Devis sur 7 j / 30 j</div>
+      </div>
+      <div class="js-kpi-card js-kpi-card--accent">
+        <div class="js-kpi-card__num">{{ dashboard_stats.messages_new }}</div>
+        <div class="js-kpi-card__label">Messages non lus</div>
+      </div>
+      <div class="js-kpi-card">
+        <div class="js-kpi-card__num">{{ dashboard_stats.messages_total }}</div>
+        <div class="js-kpi-card__label">Total messages reçus</div>
+      </div>
+    </div>
+
+    <div class="js-dashboard-panels">
+      <div class="js-panel">
+        <h3>Dernières demandes de devis</h3>
+        {% if dashboard_stats.latest_quotes %}
+          <table>
+            <thead><tr><th>Réf.</th><th>Client</th><th>Service</th><th>Statut</th></tr></thead>
+            <tbody>
+              {% for q in dashboard_stats.latest_quotes %}
+                <tr>
+                  <td><a href="{% url 'admin:contacts_quoterequest_change' q.pk %}">{{ q.reference }}</a></td>
+                  <td>{{ q.full_name }}</td>
+                  <td>{{ q.service.name|default:q.other_service_detail|truncatechars:28 }}</td>
+                  <td>{{ q.get_status_display }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p style="color:#64748b;">Aucune demande de devis reçue pour le moment.</p>
+        {% endif %}
+      </div>
+
+      <div class="js-panel">
+        <h3>Derniers messages de contact</h3>
+        {% if dashboard_stats.latest_messages %}
+          <table>
+            <thead><tr><th>Réf.</th><th>Expéditeur</th><th>Sujet</th><th>Statut</th></tr></thead>
+            <tbody>
+              {% for m in dashboard_stats.latest_messages %}
+                <tr>
+                  <td><a href="{% url 'admin:contacts_contactmessage_change' m.pk %}">{{ m.reference }}</a></td>
+                  <td>{{ m.full_name }}</td>
+                  <td>{{ m.subject|truncatechars:30 }}</td>
+                  <td>{{ m.get_status_display }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p style="color:#64748b;">Aucun message reçu pour le moment.</p>
+        {% endif %}
+      </div>
+
+      {% if dashboard_stats.by_service %}
+      <div class="js-panel">
+        <h3>Demandes de devis par service</h3>
+        <table>
+          <thead><tr><th>Service</th><th>Demandes</th></tr></thead>
+          <tbody>
+            {% for row in dashboard_stats.by_service %}
+              <tr>
+                <td>{{ row.service__name|default:"Autre / Non précisé" }}</td>
+                <td><strong>{{ row.total }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+{{ block.super }}
+{% endblock %}

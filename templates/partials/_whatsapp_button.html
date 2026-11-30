@@ -1,0 +1,16 @@
+{% load justsecur_tags %}
+{% if site_settings.whatsapp_number %}
+  {% whatsapp_url site_settings.whatsapp_number site_settings.whatsapp_default_message as wa_href %}
+  {% if wa_href %}
+    <a
+      class="whatsapp-fab"
+      href="{{ wa_href }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Contacter JUST SECUR sur WhatsApp"
+    >
+      <i data-lucide="message-circle" aria-hidden="true"></i>
+      <span class="whatsapp-fab__label">WhatsApp</span>
+    </a>
+  {% endif %}
+{% endif %}

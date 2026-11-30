@@ -1,0 +1,107 @@
+{% load static justsecur_tags %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta_title|default:site_settings.default_meta_title }}</title>
+  <meta name="description" content="{{ meta_description|default:site_settings.default_meta_description }}">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site_settings.company_name }}">
+  <meta property="og:title" content="{{ meta_title|default:site_settings.default_meta_title }}">
+  <meta property="og:description" content="{{ meta_description|default:site_settings.default_meta_description }}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  {% if og_image_obj %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ og_image_obj.url }}">
+  {% elif site_settings.default_og_image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.default_og_image.url }}">
+  {% elif site_settings.logo %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+
+  {% if site_settings.favicon %}
+    <link rel="icon" type="image/png" href="{{ site_settings.favicon.url }}">
+  {% endif %}
+
+  <!-- Typographie Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("justsecur-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Charte CSS & Surcharge dynamique -->
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% if site_settings.primary_color or site_settings.accent_color %}
+  <style>
+    :root {
+      {% if site_settings.primary_color %}--color-primary: {{ site_settings.primary_color }};{% endif %}
+      {% if site_settings.accent_color %}--color-accent: {{ site_settings.accent_color }};{% endif %}
+    }
+  </style>
+  {% endif %}
+
+  <!-- Données structurées Schema.org (LocalBusiness) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "{{ site_settings.company_name|escapejs }}",
+    "description": "{{ site_settings.default_meta_description|escapejs }}",
+    "url": "{{ request.scheme }}://{{ request.get_host }}/"
+    {% if site_settings.logo %},"logo": "{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}"{% endif %}
+    {% if site_settings.phone_primary %},"telephone": "{{ site_settings.phone_primary|escapejs }}"{% endif %}
+    {% if site_settings.email %},"email": "{{ site_settings.email|escapejs }}"{% endif %}
+    {% if site_settings.full_address %},"address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ site_settings.address|escapejs }}",
+      "postalCode": "{{ site_settings.postal_code|escapejs }}",
+      "addressLocality": "{{ site_settings.city|escapejs }}",
+      "addressCountry": "{{ site_settings.country|escapejs }}"
+    }{% endif %}
+  }
+  </script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#contenu-principal">Aller directement au contenu</a>
+
+  {% include "partials/_header.html" %}
+
+  <main id="contenu-principal">
+    {% if messages %}
+      <div class="container" style="padding-top:1.25rem;">
+        {% for message in messages %}
+          <div class="alert {% if 'success' in message.tags %}alert--success{% elif 'error' in message.tags %}alert--error{% else %}alert--info{% endif %}" role="status">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+  {% include "partials/_whatsapp_button.html" %}
+  <div class="custom-cursor" data-custom-cursor aria-hidden="true"></div>
+
+  <script src="{% static 'vendor/lucide/lucide.min.js' %}" defer></script>
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

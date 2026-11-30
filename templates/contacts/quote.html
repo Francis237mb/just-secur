@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container" style="max-width:860px;">
+      <div class="form-card" data-quote-wizard>
+        <div class="wizard-steps" aria-label="Étapes de la demande de devis">
+          <div class="wizard-step-tab is-active" data-wizard-tab>1. Coordonnées</div>
+          <div class="wizard-step-tab" data-wizard-tab>2. Projet & site</div>
+          <div class="wizard-step-tab" data-wizard-tab>3. Besoin & envoi</div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {{ form.website_url }}
+
+          <!-- Étape 1 -->
+          <div class="wizard-panel" data-wizard-panel>
+            <h2>Vos coordonnées</h2>
+            <p class="lead" style="font-size:0.96rem;">Indiquez comment vous contacter pour l'étude de votre projet.</p>
+            <div class="form-grid form-grid--2">
+              <div class="form-field">
+                <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+                {{ form.full_name }}
+                {% for err in form.full_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.company.id_for_label }}">{{ form.company.label }}</label>
+                {{ form.company }}
+                {% for err in form.company.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+                {{ form.email }}
+                {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }} *</label>
+                {{ form.phone }}
+                {% for err in form.phone.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field" style="grid-column:1/-1;">
+                <label for="{{ form.site_city.id_for_label }}">{{ form.site_city.label }}</label>
+                {{ form.site_city }}
+                {% for err in form.site_city.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="wizard-actions" style="justify-content:flex-end;">
+              <button type="button" class="btn btn--primary" data-wizard-next>
+                <span>Continuer vers le projet</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Étape 2 -->
+          <div class="wizard-panel" data-wizard-panel hidden>
+            <h2>Votre projet et type de site</h2>
+            <p class="lead" style="font-size:0.96rem;">Précisez le domaine principal et l'environnement à équiper.</p>
+            <div class="form-grid form-grid--2">
+              <div class="form-field">
+                <label for="{{ form.service.id_for_label }}">{{ form.service.label }}</label>
+                {{ form.service }}
+                {% for err in form.service.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.building_type.id_for_label }}">{{ form.building_type.label }} *</label>
+                {{ form.building_type }}
+                {% for err in form.building_type.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field" style="grid-column:1/-1;">
+                <label for="{{ form.other_service_detail.id_for_label }}">{{ form.other_service_detail.label }}</label>
+                {{ form.other_service_detail }}
+                {% for err in form.other_service_detail.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.estimated_budget.id_for_label }}">{{ form.estimated_budget.label }}</label>
+                {{ form.estimated_budget }}
+                {% for err in form.estimated_budget.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.availability.id_for_label }}">{{ form.availability.label }}</label>
+                {{ form.availability }}
+                {% for err in form.availability.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="wizard-actions">
+              <button type="button" class="btn btn--outline" data-wizard-prev>
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Retour</span>
+              </button>
+              <button type="button" class="btn btn--primary" data-wizard-next>
+                <span>Étape finale</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Étape 3 -->
+          <div class="wizard-panel" data-wizard-panel hidden>
+            <h2>Description du besoin & documents</h2>
+            <p class="lead" style="font-size:0.96rem;">Décrivez vos attentes et joignez un plan ou une photo si vous en disposez.</p>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="{{ form.need_description.id_for_label }}">{{ form.need_description.label }} *</label>
+                {{ form.need_description }}
+                {% for err in form.need_description.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+              <div class="form-field">
+                <label for="{{ form.attachment.id_for_label }}">{{ form.attachment.label }}</label>
+                {{ form.attachment }}
+                <small style="color:var(--color-text-light);">Formats autorisés : PDF, JPG, PNG, WebP, DOC, DOCX (5 Mo max).</small>
+                {% for err in form.attachment.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="wizard-actions">
+              <button type="button" class="btn btn--outline" data-wizard-prev>
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Retour</span>
+              </button>
+              <button type="submit" class="btn btn--accent btn--lg">
+                <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                <span>Envoyer la demande de devis</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid--2">
+        {% for sector in sectors %}
+          <article class="card" data-reveal>
+            {% if sector.image %}
+              <div class="card__media">
+                <img src="{{ sector.image.url }}" alt="{{ sector.image_alt|default:sector.name }}" loading="lazy">
+              </div>
+            {% endif %}
+            <div class="card__body">
+              <div class="card__icon-box">
+                <i data-lucide="{{ sector.icon_name }}" aria-hidden="true"></i>
+              </div>
+              <h2 class="card__title" style="font-size:1.25rem;">{{ sector.name }}</h2>
+              <p class="card__text">{{ sector.short_description }}</p>
+
+              {% if sector.recommended_services.all %}
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.15rem;">
+                  {% for svc in sector.recommended_services.all %}
+                    {% if svc.is_published %}
+                      <a href="{{ svc.get_absolute_url }}" class="badge">{{ svc.name }}</a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <a class="card__link" href="{{ sector.get_absolute_url }}">
+                <span>Voir les solutions pour ce secteur</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% include "partials/_cta_band.html" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+# Framework principal (Django LTS)
+Django>=5.2,<6.0
+
+# Base de données MySQL (+ alternative pure Python si besoin sous Windows)
+mysqlclient>=2.2.0
+PyMySQL>=1.1.1
+
+# Traitement et optimisation des images (Pillow)
+Pillow>=11.0.0
+
+# Configuration par variables d'environnement (.env)
+python-decouple>=3.8
+
+# Fichiers statiques en production (compression & cache)
+whitenoise>=6.8.0
+
+# Serveur WSGI pour déploiement production (Linux)
+gunicorn>=23.0.0; sys_platform != "win32"

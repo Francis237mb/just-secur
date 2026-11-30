@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "{{ service.name|escapejs }}",
+  "description": "{{ service.short_description|escapejs }}",
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": "{{ site_settings.company_name|escapejs }}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+  <section class="page-banner">
+    {% if service.image %}
+      <img class="page-banner__bg" src="{{ service.image.url }}" alt="{{ service.image_alt|default:service.name }}" loading="eager">
+    {% endif %}
+    <div class="container page-banner__inner">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{% url 'core:home' %}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'services:list' %}">Nos services</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ service.name }}</span>
+      </nav>
+      <span class="eyebrow" style="color:var(--color-accent);">Expertise technique</span>
+      <h1>{{ service.name }}</h1>
+      <p class="lead">{{ service.short_description }}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split-layout">
+      <div>
+        {% if service.image %}
+          <div style="border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--color-border);margin-bottom:2rem;">
+            <img src="{{ service.image.url }}" alt="{{ service.image_alt|default:service.name }}" style="width:100%;max-height:440px;object-fit:cover;">
+          </div>
+        {% endif %}
+
+        <h2>Présentation de la solution</h2>
+        {% for paragraph in service.detailed_description|split_paragraphs %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+
+        {% if offerings %}
+          <h2 style="margin-top:2.25rem;">Prestations proposées</h2>
+          <div class="grid grid--2" style="margin-top:1rem;">
+            {% for off in offerings %}
+              <div class="step-card">
+                <h3 style="font-size:1.05rem;">{{ off.title }}</h3>
+                {% if off.description %}
+                  <p style="margin-bottom:0;font-size:0.93rem;">{{ off.description }}</p>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if benefits %}
+          <h2 style="margin-top:2.25rem;">Avantages clés</h2>
+          <div style="display:flex;flex-direction:column;gap:0.85rem;margin-top:1rem;">
+            {% for b in benefits %}
+              <div class="sidebar-panel" style="padding:1.15rem;display:flex;gap:0.85rem;align-items:flex-start;">
+                <i data-lucide="check-circle-2" style="color:var(--color-success);width:22px;height:22px;flex-shrink:0;margin-top:2px;" aria-hidden="true"></i>
+                <div>
+                  <strong style="color:var(--color-text);display:block;">{{ b.title }}</strong>
+                  {% if b.description %}<span style="font-size:0.93rem;">{{ b.description }}</span>{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if related_faqs %}
+          <h2 style="margin-top:2.25rem;">Questions fréquentes sur ce service</h2>
+          <div class="faq-list" style="margin-top:1rem;">
+            {% for item in related_faqs %}
+              <div class="faq-item">
+                <button type="button" class="faq-item__trigger" aria-expanded="false" aria-controls="svc-faq-{{ item.pk }}" data-faq-trigger>
+                  <span>{{ item.question }}</span>
+                  <i data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="faq-item__panel" id="svc-faq-{{ item.pk }}" hidden>
+                  <p style="margin:0.85rem 0 0;">{{ item.answer }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div class="sidebar-panel" style="border-top:4px solid var(--color-accent);">
+          <h3>Étude & Devis pour ce service</h3>
+          <p style="font-size:0.94rem;">
+            Vous souhaitez équiper, moderniser ou maintenir votre installation en <strong>{{ service.name }}</strong> ?
+          </p>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <a class="btn btn--accent" href="{% url 'contacts:quote' %}?service={{ service.slug }}">
+              <i data-lucide="file-check-2" aria-hidden="true"></i>
+              <span>Demander un devis pré-rempli</span>
+            </a>
+            <a class="btn btn--outline" href="{% url 'contacts:contact' %}?service={{ service.slug }}">Poser une question</a>
+          </div>
+        </div>
+
+        {% if other_services %}
+        <div class="sidebar-panel">
+          <h3>Autres domaines d'intervention</h3>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.75rem;">
+            {% for other in other_services %}
+              <li>
+                <a href="{{ other.get_absolute_url }}" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-weight:500;">
+                  <span>{{ other.name }}</span>
+                  <i data-lucide="arrow-right" style="width:16px;height:16px;" aria-hidden="true"></i>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+  </section>
+{% endblock %}

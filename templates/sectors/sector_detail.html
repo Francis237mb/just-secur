@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block content %}
+  <section class="page-banner">
+    {% if sector.image %}
+      <img class="page-banner__bg" src="{{ sector.image.url }}" alt="{{ sector.image_alt|default:sector.name }}" loading="eager">
+    {% endif %}
+    <div class="container page-banner__inner">
+      <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{% url 'core:home' %}">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'sectors:list' %}">Secteurs d'intervention</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ sector.name }}</span>
+      </nav>
+      <span class="eyebrow" style="color:var(--color-accent);">Secteur d'intervention</span>
+      <h1>{{ sector.name }}</h1>
+      <p class="lead">{{ sector.short_description }}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split-layout">
+      <div>
+        <h2>Enjeux et architecture recommandée</h2>
+        {% for paragraph in sector.description|split_paragraphs %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+
+        {% if recommended_services %}
+          <h2 style="margin-top:2.25rem;">Services recommandés pour ce secteur</h2>
+          <div class="grid grid--2" style="margin-top:1rem;">
+            {% for svc in recommended_services %}
+              <article class="card" style="padding:1.35rem;">
+                <div class="card__icon-box"><i data-lucide="{{ svc.icon_name }}" aria-hidden="true"></i></div>
+                <h3 class="card__title">{{ svc.name }}</h3>
+                <p class="card__text">{{ svc.short_description }}</p>
+                <a class="card__link" href="{{ svc.get_absolute_url }}">
+                  <span>Voir ce service</span>
+                  <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </a>
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <aside class="sidebar-panel" style="border-top:4px solid var(--color-accent);">
+        <h3>Vous représentez ce secteur ?</h3>
+        <p style="font-size:0.94rem;">Demandez une étude technique adaptée aux contraintes spécifiques de votre établissement ou site.</p>
+        <a class="btn btn--accent" style="width:100%;" href="{% url 'contacts:quote' %}">Demander un devis</a>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

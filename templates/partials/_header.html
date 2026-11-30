@@ -1,0 +1,97 @@
+{% load justsecur_tags %}
+{% if site_settings.phone_primary or site_settings.email or site_settings.opening_hours %}
+<div class="topbar">
+  <div class="container topbar__inner">
+    <div class="topbar__items">
+      {% if site_settings.phone_primary %}
+        <a class="topbar__item" href="tel:{{ site_settings.phone_primary|cut:' ' }}">
+          <i data-lucide="phone" aria-hidden="true"></i>
+          <span>{{ site_settings.phone_primary }}</span>
+        </a>
+      {% endif %}
+      {% if site_settings.email %}
+        <a class="topbar__item" href="mailto:{{ site_settings.email }}">
+          <i data-lucide="mail" aria-hidden="true"></i>
+          <span>{{ site_settings.email }}</span>
+        </a>
+      {% endif %}
+    </div>
+    {% if site_settings.opening_hours %}
+      <div class="topbar__item">
+        <i data-lucide="clock" aria-hidden="true"></i>
+        <span>{{ site_settings.opening_hours|split_lines|first }}</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="site-header-wrap" data-site-header>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand-link" href="{% url 'core:home' %}" aria-label="{{ site_settings.company_name }} — Accueil">
+        {% if site_settings.logo %}
+          <img class="brand-link__img" src="{{ site_settings.logo.url }}" alt="{{ site_settings.company_name }}">
+        {% else %}
+          <span class="brand-link__text">{{ site_settings.company_name }}</span>
+        {% endif %}
+      </a>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a class="main-nav__link {% is_active_nav 'core:home' %}" href="{% url 'core:home' %}">Accueil</a>
+        <a class="main-nav__link {% is_active_nav 'about' %}" href="{% url 'about:about' %}">À propos</a>
+        <a class="main-nav__link {% is_active_nav 'services' %}" href="{% url 'services:list' %}">Services</a>
+        <a class="main-nav__link {% is_active_nav 'projects' %}" href="{% url 'projects:list' %}">Réalisations</a>
+        <a class="main-nav__link {% is_active_nav 'sectors' %}" href="{% url 'sectors:list' %}">Secteurs</a>
+        <a class="main-nav__link {% is_active_nav 'faq' %}" href="{% url 'faq:list' %}">FAQ</a>
+        <a class="main-nav__link {% is_active_nav 'contacts:contact' %}" href="{% url 'contacts:contact' %}">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          aria-label="Basculer le mode sombre"
+          aria-pressed="false"
+          data-theme-toggle
+          title="Changer de thème (clair / sombre)"
+        >
+          <i class="icon-moon" data-lucide="moon" aria-hidden="true"></i>
+          <i class="icon-sun" data-lucide="sun" aria-hidden="true"></i>
+        </button>
+
+        <a class="btn btn--accent btn--sm header-cta" href="{% url 'contacts:quote' %}">
+          <i data-lucide="file-check-2" aria-hidden="true"></i>
+          <span>Demander un devis</span>
+        </a>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          aria-label="Ouvrir le menu"
+          aria-expanded="false"
+          aria-controls="menu-mobile"
+          data-mobile-menu-toggle
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="menu-mobile" data-mobile-drawer>
+    <nav class="mobile-drawer__nav" aria-label="Navigation mobile">
+      <a class="mobile-drawer__link {% is_active_nav 'core:home' %}" href="{% url 'core:home' %}">Accueil</a>
+      <a class="mobile-drawer__link {% is_active_nav 'about' %}" href="{% url 'about:about' %}">À propos</a>
+      <a class="mobile-drawer__link {% is_active_nav 'services' %}" href="{% url 'services:list' %}">Services</a>
+      <a class="mobile-drawer__link {% is_active_nav 'projects' %}" href="{% url 'projects:list' %}">Réalisations</a>
+      <a class="mobile-drawer__link {% is_active_nav 'sectors' %}" href="{% url 'sectors:list' %}">Secteurs d'intervention</a>
+      <a class="mobile-drawer__link {% is_active_nav 'faq' %}" href="{% url 'faq:list' %}">FAQ</a>
+      <a class="mobile-drawer__link {% is_active_nav 'contacts:contact' %}" href="{% url 'contacts:contact' %}">Contact</a>
+    </nav>
+    <a class="btn btn--accent" style="width:100%;" href="{% url 'contacts:quote' %}">
+      <i data-lucide="file-check-2" aria-hidden="true"></i>
+      <span>Demander un devis</span>
+    </a>
+  </div>
+</div>

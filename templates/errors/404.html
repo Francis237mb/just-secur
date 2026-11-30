@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:680px;text-align:center;">
+    <span class="eyebrow">Erreur 404</span>
+    <h1>Page introuvable</h1>
+    <p class="lead">La page que vous recherchez a peut-être été déplacée ou n'est plus disponible.</p>
+    <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-top:1.75rem;">
+      <a class="btn btn--primary" href="{% url 'core:home' %}">Retour à l'accueil</a>
+      <a class="btn btn--outline" href="{% url 'services:list' %}">Découvrir nos services</a>
+      <a class="btn btn--accent" href="{% url 'contacts:quote' %}">Demander un devis</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

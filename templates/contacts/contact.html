@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% load justsecur_tags %}
+
+{% block content %}
+  {% include "partials/_page_banner.html" with page_cfg=page_cfg %}
+
+  <section class="section">
+    <div class="container split-layout">
+      <!-- Formulaire de contact -->
+      <div class="form-card">
+        <h2>Envoyer un message</h2>
+        <p style="color:var(--color-text-light);margin-bottom:1.5rem;">
+          Remplissez ce formulaire pour toute question technique, demande d'information ou prise de rendez-vous.
+        </p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.website_url }}
+
+          <div class="form-grid form-grid--2">
+            <div class="form-field">
+              <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+              {{ form.full_name }}
+              {% for err in form.full_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.company.id_for_label }}">{{ form.company.label }}</label>
+              {{ form.company }}
+              {% for err in form.company.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+              {{ form.email }}
+              {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+              {{ form.phone }}
+              {% for err in form.phone.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }} *</label>
+              {{ form.subject }}
+              {% for err in form.subject.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+
+            <div class="form-field">
+              <label for="{{ form.service.id_for_label }}">{{ form.service.label }}</label>
+              {{ form.service }}
+              {% for err in form.service.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top:1.15rem;">
+            <label for="{{ form.message.id_for_label }}">{{ form.message.label }} *</label>
+            {{ form.message }}
+            {% for err in form.message.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
+            <button type="submit" class="btn btn--primary btn--lg">
+              <i data-lucide="send" aria-hidden="true"></i>
+              <span>Envoyer le message</span>
+            </button>
+            <a class="btn btn--outline" href="{% url 'contacts:quote' %}">Ou demander un devis détaillé</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Coordonnées, horaires & carte (masqués si non renseignés) -->
+      <aside style="display:flex;flex-direction:column;gap:1.5rem;">
+        {% if site_settings.has_contact_details %}
+        <div class="sidebar-panel">
+          <h3>Coordonnées directes</h3>
+          <div style="display:flex;flex-direction:column;gap:1rem;font-size:0.94rem;">
+            {% if site_settings.phone_primary or site_settings.phone_secondary %}
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <i data-lucide="phone" style="color:var(--color-primary);width:20px;height:20px;flex-shrink:0;" aria-hidden="true"></i>
+              <div>
+                {% if site_settings.phone_primary %}<div><a href="tel:{{ site_settings.phone_primary|cut:' ' }}">{{ site_settings.phone_primary }}</a></div>{% endif %}
+                {% if site_settings.phone_secondary %}<div><a href="tel:{{ site_settings.phone_secondary|cut:' ' }}">{{ site_settings.phone_secondary }}</a></div>{% endif %}
+              </div>
+            </div>
+            {% endif %}
+
+            {% if site_settings.email %}
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <i data-lucide="mail" style="color:var(--color-primary);width:20px;height:20px;flex-shrink:0;" aria-hidden="true"></i>
+              <div><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></div>
+            </div>
+            {% endif %}
+
+            {% if site_settings.full_address %}
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <i data-lucide="map-pin" style="color:var(--color-primary);width:20px;height:20px;flex-shrink:0;" aria-hidden="true"></i>
+              <div>{{ site_settings.full_address }}</div>
+            </div>
+            {% endif %}
+
+            {% if site_settings.opening_hours %}
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <i data-lucide="clock" style="color:var(--color-primary);width:20px;height:20px;flex-shrink:0;" aria-hidden="true"></i>
+              <div>
+                {% for line in site_settings.opening_hours|split_lines %}
+                  <div>{{ line }}</div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          {% if site_settings.has_social_links %}
+            <div class="social-list" style="margin-top:1.25rem;">
+              {% for label, icon, url in site_settings.social_links %}
+                <a class="social-link" style="color:var(--color-primary);border-color:var(--color-border-strong);" href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}">
+                  <i data-lucide="{{ icon }}" aria-hidden="true"></i>
+                </a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="sidebar-panel">
+          <h3>Service client & devis</h3>
+          <p style="font-size:0.93rem;margin-bottom:1rem;">
+            Nos équipes traitent directement toutes les demandes transmises via ce formulaire ou par l'assistant de demande de devis.
+          </p>
+          <a class="btn btn--accent" style="width:100%;" href="{% url 'contacts:quote' %}">Accéder au formulaire de devis</a>
+        </div>
+        {% endif %}
+
+        {% if site_settings.resolved_map_embed_url %}
+        <div class="sidebar-panel" style="padding:0;overflow:hidden;">
+          <iframe
+            title="Localisation {{ site_settings.company_name }}"
+            src="{{ site_settings.resolved_map_embed_url }}"
+            style="width:100%;height:280px;border:0;display:block;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    <!-- Fiches responsables / pôles (masquées s'il n'y en a aucune) -->
+    {% if contact_people %}
+    <div class="container" style="margin-top:3.5rem;">
+      <h2>Vos interlocuteurs</h2>
+      <div class="grid grid--4" style="margin-top:1.25rem;">
+        {% for person in contact_people %}
+          <article class="card" style="padding:1.35rem;">
+            {% if person.photo %}
+              <img src="{{ person.photo.url }}" alt="{{ person.full_name }}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:0.85rem;">
+            {% endif %}
+            <span class="badge" style="align-self:flex-start;margin-bottom:0.5rem;">{{ person.get_department_display }}</span>
+            <h3 class="card__title" style="margin-bottom:0.2rem;">{{ person.full_name }}</h3>
+            <p style="font-size:0.86rem;color:var(--color-text-light);margin-bottom:0.75rem;">{{ person.role_title }}</p>
+            {% if person.phone %}
+              <div style="font-size:0.88rem;"><a href="tel:{{ person.phone|cut:' ' }}">{{ person.phone }}</a></div>
+            {% endif %}
+            {% if person.email %}
+              <div style="font-size:0.88rem;"><a href="mailto:{{ person.email }}">{{ person.email }}</a></div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+{% endblock %}
