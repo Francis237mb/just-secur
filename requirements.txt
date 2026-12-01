@@ -1,9 +1,18 @@
+# ==============================================================================
+# JUST SECUR — Dépendances de production (Vercel / Linux / PostgreSQL / Cloudinary)
+# Pour le développement local avec MySQL, utilisez : pip install -r requirements-dev.txt
+# ==============================================================================
+
 # Framework principal (Django LTS)
 Django>=5.2,<6.0
 
-# Base de données MySQL (+ alternative pure Python si besoin sous Windows)
-mysqlclient>=2.2.0
-PyMySQL>=1.1.1
+# Base de données PostgreSQL & parsing DATABASE_URL
+dj-database-url>=2.3.0
+psycopg2-binary>=2.9.10
+
+# Stockage externe des médias sur Cloudinary
+cloudinary>=1.41.0
+django-cloudinary-storage>=0.3.0
 
 # Traitement et optimisation des images (Pillow)
 Pillow>=11.0.0
@@ -11,8 +20,8 @@ Pillow>=11.0.0
 # Configuration par variables d'environnement (.env)
 python-decouple>=3.8
 
-# Fichiers statiques en production (compression & cache)
+# Fichiers statiques (compression & cache)
 whitenoise>=6.8.0
 
-# Serveur WSGI pour déploiement production (Linux)
+# Serveur WSGI (pour déploiement serveur classique Linux hors Vercel)
 gunicorn>=23.0.0; sys_platform != "win32"

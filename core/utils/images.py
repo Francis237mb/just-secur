@@ -64,6 +64,9 @@ def optimize_image_field(field_file, max_width=1600, max_height=1200, quality=84
     """
     if not field_file or not getattr(field_file, "name", None):
         return
+    # Ne traiter que les fichiers nouvellement téléversés (évite de retélécharger depuis Cloudinary lors d'une simple édition de texte)
+    if getattr(field_file, "_committed", True):
+        return
 
     # Évite de re-traiter un fichier déjà optimisé ou inexistant en mémoire/disque
     try:

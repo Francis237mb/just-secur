@@ -1,7 +1,11 @@
 """
 Paramètres de base communs à tous les environnements pour JUST SECUR.
+Compatible développement local (SQLite/MySQL + médias locaux) et Vercel (PostgreSQL + Cloudinary).
 """
+import os
 from pathlib import Path
+
+import dj_database_url
 from decouple import Csv, config
 from django.utils.translation import gettext_lazy as _
 
@@ -14,7 +18,17 @@ SECRET_KEY = config(
 
 DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1,.vercel.app", cast=Csv())
+CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="https://*.vercel.app", cast=Csv())
+
+CUSTOM_DOMAIN = config("CUSTOM_DOMAIN", default="").strip().lower()
+if CUSTOM_DOMAIN:
+    for host in (CUSTOM_DOMAIN, f"www.{CUSTOM_DOMAIN}"):
+        if host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+        origin = f"https://{host}"
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
 
 # URL d'administration non standard configurable
 ADMIN_URL = config("ADMIN_URL", default="portail-gestion-js").strip("/") + "/"
@@ -26,6 +40,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "cloudinary_storage",
+    "cloudinary",
     "django.contrib.sitemaps",
     "django.contrib.humanize",
     # Applications JUST SECUR
@@ -75,31 +91,42 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Base de données (MySQL par défaut, bascule SQLite possible en développement)
-DB_ENGINE = config("DB_ENGINE", default="mysql").lower()
-
-if DB_ENGINE == "sqlite":
+# Base de données :
+# Si DATABASE_URL est définie (PostgreSQL en ligne sur Neon/Supabase), on l'utilise.
+# Sinon, comportement local inchangé (MySQL par défaut ou SQLite via DB_ENGINE=sqlite).
+DATABASE_URL = config("DATABASE_URL", default="").strip()
+if DATABASE_URL:
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / config("DB_NAME", default="db.sqlite3"),
-        }
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=config("DB_CONN_MAX_AGE", default=0, cast=int),
+            ssl_require=config("DB_SSL_REQUIRE", default=True, cast=bool),
+        )
     }
 else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": config("DB_NAME", default="justsecur_db"),
-            "USER": config("DB_USER", default="root"),
-            "PASSWORD": config("DB_PASSWORD", default=""),
-            "HOST": config("DB_HOST", default="127.0.0.1"),
-            "PORT": config("DB_PORT", default="3306"),
-            "OPTIONS": {
-                "charset": "utf8mb4",
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
+    DB_ENGINE = config("DB_ENGINE", default="mysql").lower()
+    if DB_ENGINE == "sqlite":
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": BASE_DIR / config("DB_NAME", default="db.sqlite3"),
+            }
         }
-    }
+    else:
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.mysql",
+                "NAME": config("DB_NAME", default="justsecur_db"),
+                "USER": config("DB_USER", default="root"),
+                "PASSWORD": config("DB_PASSWORD", default=""),
+                "HOST": config("DB_HOST", default="127.0.0.1"),
+                "PORT": config("DB_PORT", default="3306"),
+                "OPTIONS": {
+                    "charset": "utf8mb4",
+                    "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+                },
+            }
+        }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -128,6 +155,26 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Stockage des médias : Cloudinary si CLOUDINARY_URL est définie, sinon stockage local
+CLOUDINARY_URL = config("CLOUDINARY_URL", default="").strip()
+if CLOUDINARY_URL:
+    os.environ.setdefault("CLOUDINARY_URL", CLOUDINARY_URL)
+    CLOUDINARY_STORAGE = {
+        "SECURE": True,
+    }
+    DEFAULT_MEDIA_STORAGE_BACKEND = "cloudinary_storage.storage.MediaCloudinaryStorage"
+else:
+    DEFAULT_MEDIA_STORAGE_BACKEND = "django.core.files.storage.FileSystemStorage"
+
+STORAGES = {
+    "default": {
+        "BACKEND": DEFAULT_MEDIA_STORAGE_BACKEND,
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Limites de téléversement
@@ -138,7 +185,7 @@ ALLOWED_QUOTE_ATTACHMENT_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png", ".webp",
 ALLOWED_IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"]
 MAX_IMAGE_UPLOAD_MB = 8
 
-# Caches (utilisé pour le rate-limiting et la mise en cache légère)
+# Caches (en mémoire)
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -146,9 +193,14 @@ CACHES = {
     }
 }
 
-# E-mails
-EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
-EMAIL_HOST = config("EMAIL_HOST", default="")
+# E-mails (SMTP configurable par variables d'environnement, console par défaut si absent)
+EMAIL_HOST = config("EMAIL_HOST", default="").strip()
+DEFAULT_EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST and config("EMAIL_HOST_USER", default="").strip()
+    else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_BACKEND = config("EMAIL_BACKEND", default=DEFAULT_EMAIL_BACKEND)
 EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
 EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
 EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
@@ -169,9 +221,30 @@ CSRF_COOKIE_SAMESITE = "Lax"
 LOGIN_RATE_LIMIT_MAX_ATTEMPTS = config("LOGIN_RATE_LIMIT_MAX_ATTEMPTS", default=5, cast=int)
 LOGIN_RATE_LIMIT_WINDOW_SECONDS = config("LOGIN_RATE_LIMIT_WINDOW_SECONDS", default=900, cast=int)
 
-# Journalisation
-LOG_DIR = BASE_DIR / "logs"
-LOG_DIR.mkdir(exist_ok=True)
+# Journalisation : aucun fichier écrit sur disque en environnement serverless (Vercel)
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+LOG_TO_FILE = config("LOG_TO_FILE", default=not IS_VERCEL, cast=bool)
+
+LOGGING_HANDLERS = {
+    "console": {
+        "class": "logging.StreamHandler",
+        "formatter": "verbose",
+    },
+}
+ACTIVE_LOG_HANDLERS = ["console"]
+
+if LOG_TO_FILE:
+    LOG_DIR = BASE_DIR / "logs"
+    LOG_DIR.mkdir(exist_ok=True)
+    LOGGING_HANDLERS["file"] = {
+        "class": "logging.handlers.RotatingFileHandler",
+        "filename": str(LOG_DIR / "justsecur.log"),
+        "maxBytes": 5 * 1024 * 1024,
+        "backupCount": 5,
+        "formatter": "verbose",
+        "encoding": "utf-8",
+    }
+    ACTIVE_LOG_HANDLERS.append("file")
 
 LOGGING = {
     "version": 1,
@@ -182,28 +255,15 @@ LOGGING = {
             "style": "{",
         },
     },
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-            "formatter": "verbose",
-        },
-        "file": {
-            "class": "logging.handlers.RotatingFileHandler",
-            "filename": str(LOG_DIR / "justsecur.log"),
-            "maxBytes": 5 * 1024 * 1024,
-            "backupCount": 5,
-            "formatter": "verbose",
-            "encoding": "utf-8",
-        },
-    },
+    "handlers": LOGGING_HANDLERS,
     "loggers": {
         "django": {
-            "handlers": ["console", "file"],
+            "handlers": ACTIVE_LOG_HANDLERS,
             "level": "WARNING",
             "propagate": False,
         },
         "justsecur": {
-            "handlers": ["console", "file"],
+            "handlers": ACTIVE_LOG_HANDLERS,
             "level": "INFO",
             "propagate": False,
         },

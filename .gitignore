@@ -12,9 +12,12 @@ env/
 .env.local
 .env.*.local
 
-# Base de données locale de secours
+# Base de données locale & sauvegardes de migration
 db.sqlite3
 *.sqlite3
+backup_*.json
+datadump*.json
+dump.json
 
 # Fichiers statiques collectés & médias utilisateur
 staticfiles/
@@ -27,6 +30,9 @@ logs/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Vercel local
+.vercel/
 
 # Éditeurs & OS
 .vscode/

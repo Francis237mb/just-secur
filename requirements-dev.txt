@@ -1,0 +1,5 @@
+# Dépendances de développement local (inclut la production + connecteurs MySQL)
+-r requirements.txt
+
+mysqlclient>=2.2.0
+PyMySQL>=1.1.1
