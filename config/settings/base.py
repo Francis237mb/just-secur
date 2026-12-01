@@ -7,7 +7,6 @@ from pathlib import Path
 
 import dj_database_url
 from decouple import Csv, config
-from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -138,8 +137,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalisation (français actif, prêt pour l'anglais)
 LANGUAGE_CODE = "fr"
 LANGUAGES = [
-    ("fr", _("Français")),
-    ("en", _("English")),
+    ("fr", "Français"),
+    ("en", "English"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 
