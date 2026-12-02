@@ -17,7 +17,7 @@ class SecurityHeadersMiddleware:
                 "script-src 'self' 'unsafe-inline'; "
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 "font-src 'self' https://fonts.gstatic.com data:; "
-                "img-src 'self' data: blob: https://*.tile.openstreetmap.org; "
+                "img-src 'self' data: blob: https://res.cloudinary.com https://*.tile.openstreetmap.org; "
                 "frame-src 'self' https://www.openstreetmap.org https://www.google.com https://maps.google.com; "
                 "connect-src 'self'; "
                 "object-src 'none'; "

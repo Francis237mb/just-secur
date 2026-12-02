@@ -68,6 +68,22 @@ class JustSecurSiteTests(TestCase):
         self.assertEqual(resp.status_code, 404)
         self.assertContains(resp, "Page introuvable", status_code=404)
 
+    def test_csp_allows_cloudinary_images_and_admin_previews(self):
+        home_resp = self.client.get(reverse("core:home"))
+        csp = home_resp.headers.get("Content-Security-Policy", "")
+        self.assertIn("img-src 'self' data: blob: https://res.cloudinary.com https://*.tile.openstreetmap.org;", csp)
+
+        su = User.objects.create_superuser("csp_admin", "csp@example.com", "StrongPass!2026")
+        self.client.force_login(su)
+        proj = Project.objects.filter(is_published=True).first()
+        with override_settings(CLOUDINARY_URL="cloudinary://123456:secret@moncloudtest"):
+            admin_list = self.client.get(reverse("admin:projects_project_changelist"))
+            self.assertEqual(admin_list.status_code, 200)
+            self.assertIn("https://res.cloudinary.com", admin_list.headers.get("Content-Security-Policy", ""))
+            admin_edit = self.client.get(reverse("admin:projects_project_change", args=[proj.pk]))
+            self.assertEqual(admin_edit.status_code, 200)
+            self.assertContains(admin_edit, "<img")
+
     def test_conditional_hiding_when_empty(self):
         # Par défaut : aucun chiffre clé, aucun membre d'équipe, demo_mode=False, WhatsApp vide
         home_resp = self.client.get(reverse("core:home"))
