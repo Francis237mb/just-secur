@@ -7,7 +7,7 @@ DEBUG = config("DEBUG", default=True, cast=bool)  # noqa: F405
 
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": DEFAULT_MEDIA_STORAGE_BACKEND,  # noqa: F405
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",

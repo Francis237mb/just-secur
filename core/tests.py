@@ -1,5 +1,6 @@
 """Tests complets de bout en bout pour la plateforme JUST SECUR."""
-from io import BytesIO
+from io import BytesIO, StringIO
+from unittest.mock import MagicMock, patch
 
 from django.conf import settings
 from django.contrib.auth.models import Group, User
@@ -255,3 +256,69 @@ class JustSecurSiteTests(TestCase):
         self.assertFalse(Project.objects.filter(is_demo=True).exists())
         self.assertFalse(Testimonial.objects.filter(is_demo=True).exists())
         self.assertGreaterEqual(Service.objects.count(), 9)
+
+    def test_cloudinary_upload_command_modes(self):
+        from core.management.commands.upload_media_to_cloudinary import build_cloudinary_target
+
+        self.assertEqual(
+            build_cloudinary_target("uploads/branding/just-secur-logo-14feabcb-5ef25dc4.png"),
+            ("media/uploads/branding/just-secur-logo-14feabcb-5ef25dc4", "image"),
+        )
+        self.assertEqual(
+            build_cloudinary_target("uploads/services/cctv.webp"),
+            ("media/uploads/services/cctv", "image"),
+        )
+        self.assertEqual(
+            build_cloudinary_target("uploads/quotes/2026/12/plan.pdf"),
+            ("media/uploads/quotes/2026/12/plan.pdf", "raw"),
+        )
+
+        # --dry-run
+        out = StringIO()
+        call_command("upload_media_to_cloudinary", "--dry-run", stdout=out)
+        self.assertIn("Résumé simulation", out.getvalue())
+
+        # Envoi simulé avec vérification des paramètres exacts (unique_filename=False, overwrite=True, invalidate=True)
+        with override_settings(CLOUDINARY_URL="cloudinary://123456:secret@moncloudtest"), \
+             patch("core.management.commands.upload_media_to_cloudinary.cloudinary_resource_exists", return_value=False), \
+             patch("core.management.commands.upload_media_to_cloudinary.cloudinary.uploader.upload") as mock_upload:
+            mock_upload.side_effect = lambda fh, **kw: {"public_id": kw["public_id"]}
+            up_out = StringIO()
+            call_command("upload_media_to_cloudinary", "--overwrite", stdout=up_out)
+            self.assertTrue(mock_upload.called)
+            first_kwargs = mock_upload.call_args_list[0].kwargs
+            self.assertFalse(first_kwargs["unique_filename"])
+            self.assertTrue(first_kwargs["overwrite"])
+            self.assertTrue(first_kwargs["invalidate"])
+            self.assertTrue(first_kwargs["public_id"].startswith("media/uploads/"))
+
+        # --verify (HEAD)
+        fake_resp = MagicMock(status_code=200)
+        with override_settings(CLOUDINARY_URL="cloudinary://123456:secret@moncloudtest"), \
+             patch("core.management.commands.upload_media_to_cloudinary.requests.head", return_value=fake_resp):
+            ver_out = StringIO()
+            call_command("upload_media_to_cloudinary", "--verify", stdout=ver_out)
+            self.assertIn("en erreur", ver_out.getvalue())
+            self.assertIn("0 en erreur", ver_out.getvalue())
+
+        # --cleanup-suffixed (simulation puis --confirm)
+        fake_resources = {
+            "resources": [
+                {"public_id": "media/uploads/branding/logo"},
+                {"public_id": "media/uploads/branding/logo_izvtfp"},
+            ]
+        }
+        with override_settings(CLOUDINARY_URL="cloudinary://123456:secret@moncloudtest"), \
+             patch("core.management.commands.upload_media_to_cloudinary.cloudinary.api.resources", side_effect=[fake_resources, {"resources": []}]), \
+             patch("core.management.commands.upload_media_to_cloudinary.cloudinary.api.delete_resources") as mock_del:
+            clean_sim = StringIO()
+            call_command("upload_media_to_cloudinary", "--cleanup-suffixed", stdout=clean_sim)
+            mock_del.assert_not_called()
+            self.assertIn("logo_izvtfp", clean_sim.getvalue())
+
+        with override_settings(CLOUDINARY_URL="cloudinary://123456:secret@moncloudtest"), \
+             patch("core.management.commands.upload_media_to_cloudinary.cloudinary.api.resources", side_effect=[fake_resources, {"resources": []}]), \
+             patch("core.management.commands.upload_media_to_cloudinary.cloudinary.api.delete_resources") as mock_del:
+            clean_ok = StringIO()
+            call_command("upload_media_to_cloudinary", "--cleanup-suffixed", "--confirm", stdout=clean_ok)
+            mock_del.assert_called_once_with(["media/uploads/branding/logo_izvtfp"], resource_type="image", invalidate=True)
